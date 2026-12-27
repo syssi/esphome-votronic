@@ -9,7 +9,7 @@ esphome:
   comment: ${device_description}
   project:
     name: "syssi.esphome-votronic"
-    version: 3.4.0
+    version: 4.1.0
 
 esp32:
   board: wemos_d1_mini32
@@ -80,6 +80,18 @@ binary_sensor:
     aes_active:
       name: "aes active"
 
+button:
+  - platform: votronic_ble
+    votronic_ble_id: votronic0
+    # Resets the charged capacity and charged energy counters of the solar charger
+    reset_solar_counter:
+      name: "reset solar counter"
+    # The log records are printed to the log at INFO level
+    retrieve_24h_log:
+      name: "retrieve 24h log"
+    retrieve_daily_log:
+      name: "retrieve daily log"
+
 sensor:
   - platform: votronic_ble
     votronic_ble_id: votronic0
@@ -104,6 +116,8 @@ sensor:
       name: "pv voltage"
     pv_current:
       name: "pv current"
+    pv_controller_temperature:
+      name: "pv controller temperature"
     battery_status_bitmask:
       name: "battery status bitmask"
     pv_controller_status_bitmask:

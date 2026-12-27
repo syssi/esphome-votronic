@@ -3,14 +3,15 @@ from esphome.components import binary_sensor
 import esphome.config_validation as cv
 from esphome.const import ENTITY_CATEGORY_DIAGNOSTIC
 
-from . import CONF_VOTRONIC_ID, VOTRONIC_COMPONENT_SCHEMA
+from . import CONF_VOTRONIC_ID, VOTRONIC_COMPONENT_SCHEMA, deprecated_renames
 
 DEPENDENCIES = ["votronic"]
 
 CODEOWNERS = ["@syssi"]
 
-CONF_CHARGING = "charging"
-CONF_DISCHARGING = "discharging"
+CONF_BATTERY_COMPUTER_COMMUTATION = "battery_computer_commutation"
+CONF_BATTERY_COMPUTER_CHARGING = "battery_computer_charging"
+CONF_BATTERY_COMPUTER_DISCHARGING = "battery_computer_discharging"
 
 CONF_CHARGER_CHARGING = "charger_charging"
 CONF_CHARGER_DISCHARGING = "charger_discharging"
@@ -29,11 +30,15 @@ CONF_PV_CURRENT_REDUCTION = "pv_current_reduction"
 CONF_PV_AES_ACTIVE = "pv_aes_active"
 
 BINARY_SENSOR_DEFS = {
-    CONF_CHARGING: {
+    CONF_BATTERY_COMPUTER_COMMUTATION: {
+        "icon": "mdi:electric-switch",
+        "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
+    },
+    CONF_BATTERY_COMPUTER_CHARGING: {
         "icon": "mdi:battery-charging",
         "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
     },
-    CONF_DISCHARGING: {
+    CONF_BATTERY_COMPUTER_DISCHARGING: {
         "icon": "mdi:power-plug",
         "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
     },
@@ -91,11 +96,19 @@ BINARY_SENSOR_DEFS = {
     },
 }
 
-CONFIG_SCHEMA = VOTRONIC_COMPONENT_SCHEMA.extend(
-    {
-        cv.Optional(key): binary_sensor.binary_sensor_schema(**kwargs)
-        for key, kwargs in BINARY_SENSOR_DEFS.items()
-    }
+_RENAMED_BINARY_SENSORS = {
+    "charging": CONF_BATTERY_COMPUTER_CHARGING,
+    "discharging": CONF_BATTERY_COMPUTER_DISCHARGING,
+}
+
+CONFIG_SCHEMA = cv.All(
+    deprecated_renames(_RENAMED_BINARY_SENSORS),
+    VOTRONIC_COMPONENT_SCHEMA.extend(
+        {
+            cv.Optional(key): binary_sensor.binary_sensor_schema(**kwargs)
+            for key, kwargs in BINARY_SENSOR_DEFS.items()
+        }
+    ),
 )
 
 

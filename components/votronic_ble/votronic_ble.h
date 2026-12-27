@@ -67,6 +67,9 @@ class VotronicBle :
   }
   void set_pv_voltage_sensor(sensor::Sensor *pv_voltage_sensor) { pv_voltage_sensor_ = pv_voltage_sensor; }
   void set_pv_current_sensor(sensor::Sensor *pv_current_sensor) { pv_current_sensor_ = pv_current_sensor; }
+  void set_pv_controller_temperature_sensor(sensor::Sensor *pv_controller_temperature_sensor) {
+    pv_controller_temperature_sensor_ = pv_controller_temperature_sensor;
+  }
   void set_battery_status_bitmask_sensor(sensor::Sensor *battery_status_bitmask_sensor) {
     battery_status_bitmask_sensor_ = battery_status_bitmask_sensor;
   }
@@ -92,6 +95,7 @@ class VotronicBle :
   void on_votronic_ble_data(const uint8_t &handle, const std::vector<uint8_t> &data);
 #endif
   void set_throttle(uint32_t throttle) { this->throttle_ = throttle; }
+  bool send_command(uint8_t command);
 
  protected:
   binary_sensor::BinarySensor *charging_binary_sensor_{nullptr};
@@ -109,6 +113,7 @@ class VotronicBle :
   sensor::Sensor *battery_nominal_capacity_sensor_{nullptr};
   sensor::Sensor *pv_voltage_sensor_{nullptr};
   sensor::Sensor *pv_current_sensor_{nullptr};
+  sensor::Sensor *pv_controller_temperature_sensor_{nullptr};
   sensor::Sensor *battery_status_bitmask_sensor_{nullptr};
   sensor::Sensor *pv_controller_status_bitmask_sensor_{nullptr};
   sensor::Sensor *charged_capacity_sensor_{nullptr};
@@ -119,8 +124,11 @@ class VotronicBle :
   text_sensor::TextSensor *pv_controller_status_text_sensor_{nullptr};
 
 #ifdef USE_ESP32
-  uint16_t char_battery_computer_handle_{0x22};
-  uint16_t char_solar_charger_handle_{0x25};
+  uint16_t char_battery_computer_handle_{0};
+  uint16_t char_solar_charger_handle_{0};
+  uint16_t char_management_handle_{0};
+  uint16_t char_bulk_data_handle_{0};
+  uint8_t pending_notify_registrations_{0};
 
   esp32_ble_tracker::ESPBTUUID service_bond_uuid_ =
       esp32_ble_tracker::ESPBTUUID::from_raw("70521e61-022d-f899-d046-4885a76acbd0");
@@ -144,8 +152,15 @@ class VotronicBle :
   uint32_t last_solar_charger_data_{0};
   uint32_t throttle_{0};
 
+  bool bulk_data_receiving_{false};
+  uint8_t bulk_data_expected_records_{0};
+  uint16_t bulk_data_received_records_{0};
+
   void decode_solar_charger_data_(const std::vector<uint8_t> &data);
   void decode_battery_computer_data_(const std::vector<uint8_t> &data);
+  void decode_bulk_data_(const std::vector<uint8_t> &data);
+  void decode_24h_log_record_(const std::vector<uint8_t> &data);
+  void decode_daily_log_record_(const std::vector<uint8_t> &data);
   void publish_state_(binary_sensor::BinarySensor *binary_sensor, const bool &state);
   void publish_state_(sensor::Sensor *sensor, float value);
   void publish_state_(text_sensor::TextSensor *text_sensor, const std::string &state);

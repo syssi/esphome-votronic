@@ -97,6 +97,30 @@ TEST(VotronicBleSolarTest, PvControllerReduced) {
   EXPECT_TRUE(current_reduction.state);
 }
 
+TEST(VotronicBleSolarTest, PvControllerTemperatureNaNAtNight) {
+  TestableVotronicBle ble;
+  sensor::Sensor pv_controller_temperature;
+  ble.set_pv_controller_temperature_sensor(&pv_controller_temperature);
+  ble.decode_solar_charger_data_(SOLAR_CHARGER_FRAME_FIELD_NIGHT);
+  EXPECT_TRUE(std::isnan(pv_controller_temperature.state));
+}
+
+TEST(VotronicBleSolarTest, PvControllerTemperatureDuringCharging) {
+  TestableVotronicBle ble;
+  sensor::Sensor pv_controller_temperature, battery_voltage, pv_voltage, pv_current, pv_power;
+  ble.set_pv_controller_temperature_sensor(&pv_controller_temperature);
+  ble.set_battery_voltage_sensor(&battery_voltage);
+  ble.set_pv_voltage_sensor(&pv_voltage);
+  ble.set_pv_current_sensor(&pv_current);
+  ble.set_pv_power_sensor(&pv_power);
+  ble.decode_solar_charger_data_(SOLAR_CHARGER_FRAME_FIELD_ACTIVE);
+  EXPECT_FLOAT_EQ(pv_controller_temperature.state, 31.0f);
+  EXPECT_NEAR(battery_voltage.state, 13.32f, 0.01f);
+  EXPECT_NEAR(pv_voltage.state, 21.64f, 0.01f);
+  EXPECT_NEAR(pv_current.state, 1.3f, 0.01f);
+  EXPECT_NEAR(pv_power.state, 18.4f, 0.1f);
+}
+
 TEST(VotronicBleSolarTest, InvalidFrameSizeIgnored) {
   TestableVotronicBle ble;
   sensor::Sensor pv_voltage;
@@ -196,6 +220,47 @@ TEST(VotronicBleBitmaskTest, UnknownBitmaskFormatted) {
   TestableVotronicBle ble;
   EXPECT_EQ(ble.battery_status_bitmask_to_string_(0x40), "Unknown (0x40)");
   EXPECT_EQ(ble.solar_charger_status_bitmask_to_string_(0x01), "Unknown (0x01)");
+}
+
+// Log data
+
+TEST(VotronicBleLogDataTest, Transmission24h) {
+  TestableVotronicBle ble;
+  ble.decode_bulk_data_(LOG_24H_BEGIN);
+  EXPECT_TRUE(ble.bulk_data_receiving());
+  EXPECT_EQ(ble.bulk_data_expected_records(), 144);
+
+  ble.decode_bulk_data_(LOG_24H_RECORD);
+  ble.decode_bulk_data_(LOG_24H_RECORD);
+  EXPECT_EQ(ble.bulk_data_received_records(), 2);
+
+  ble.decode_bulk_data_(LOG_24H_END);
+  EXPECT_FALSE(ble.bulk_data_receiving());
+}
+
+TEST(VotronicBleLogDataTest, TransmissionDaily) {
+  TestableVotronicBle ble;
+  ble.decode_bulk_data_(LOG_DAILY_BEGIN);
+  EXPECT_EQ(ble.bulk_data_expected_records(), 60);
+
+  ble.decode_bulk_data_(LOG_DAILY_RECORD);
+  EXPECT_EQ(ble.bulk_data_received_records(), 1);
+
+  ble.decode_bulk_data_(LOG_DAILY_END);
+  EXPECT_FALSE(ble.bulk_data_receiving());
+}
+
+TEST(VotronicBleLogDataTest, RecordOutsideTransmissionIgnored) {
+  TestableVotronicBle ble;
+  ble.decode_bulk_data_(LOG_24H_RECORD);
+  EXPECT_FALSE(ble.bulk_data_receiving());
+  EXPECT_EQ(ble.bulk_data_received_records(), 0);
+}
+
+TEST(VotronicBleLogDataTest, EmptyFrameIgnored) {
+  TestableVotronicBle ble;
+  ble.decode_bulk_data_({});
+  EXPECT_FALSE(ble.bulk_data_receiving());
 }
 
 }  // namespace esphome::votronic_ble::testing

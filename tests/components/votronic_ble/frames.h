@@ -47,6 +47,38 @@ static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_AES = {
     0x03, 0x00,        // pv_power: 3 * 0.1 = 0.3 W
 };
 
+// Night (no solar): bat=12.76V, pv=0V, I=0A, P=0W, temperature=0°C (inactive)
+// Source: field recording from issue #117
+static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_FIELD_NIGHT = {
+    0xFC, 0x04,  // battery_voltage: 1276 * 0.01 = 12.76 V
+    0x00, 0x00,  // pv_voltage: 0 V
+    0x00, 0x00,  // pv_current: 0 A
+    0x00, 0x00,  // unknown
+    0x00,        // battery_status: Standby
+    0x00,        // pv_controller_temperature: 0 °C (no solar power)
+    0x00, 0x00,  // unknown
+    0x00,        // pv_controller_status: Standby
+    0x3F, 0x00,  // charged_capacity: 63 Ah
+    0x5B, 0x00,  // charged_energy: 91 * 10 = 910 Wh
+    0x00, 0x00,  // pv_power: 0 W
+};
+
+// Active charging: bat=13.32V, pv=21.64V, I=1.3A, P=18.4W, temperature=31°C
+// Source: field recording from issue #117
+static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_FIELD_ACTIVE = {
+    0x34, 0x05,  // battery_voltage: 1332 * 0.01 = 13.32 V
+    0x74, 0x08,  // pv_voltage: 2164 * 0.01 = 21.64 V
+    0x0D, 0x00,  // pv_current: 13 * 0.1 = 1.3 A
+    0x00, 0x00,  // unknown
+    0x00,        // battery_status: Standby
+    0x1F,        // pv_controller_temperature: 31 °C
+    0x22, 0x00,  // unknown
+    0x09,        // pv_controller_status: Active (bit 3)
+    0x41, 0x00,  // charged_capacity: 65 Ah
+    0x5E, 0x00,  // charged_energy: 94 * 10 = 940 Wh
+    0xB8, 0x00,  // pv_power: 184 * 0.1 = 18.4 W
+};
+
 // Reduced output: pv_controller_status=Reduced (0x10)
 static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_REDUCED = {
     0x58, 0x05,        // battery_voltage: 1368 * 0.01 = 13.68 V
@@ -100,5 +132,26 @@ static const std::vector<uint8_t> BATTERY_COMPUTER_FRAME_DISCHARGING = {
     0xD0, 0x07,                    // nominal_capacity: 2000 * 0.1 = 200.0 Ah
     0x00, 0x00, 0x00, 0x00, 0x00,  // unknown
 };
+
+// Log data (bulk data characteristic B8A37FFE), captured in docs/btsnoop_hci-reset-today.log
+
+// 24h log: begin of stream, 0x90 = 144 records
+static const std::vector<uint8_t> LOG_24H_BEGIN = {0xAA, 0x90, 0x60, 0x00, 0x00, 0x00,
+                                                   0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+// 24h log record (12 bytes, big endian): package 0, 13.3 V, PV 0.0 A, status 0x01, -0.3 A, 280 Ah, 12.4 V
+static const std::vector<uint8_t> LOG_24H_RECORD = {0x00, 0x00, 0x85, 0x00, 0x00, 0x01,
+                                                    0xFF, 0xFD, 0x01, 0x18, 0x00, 0x7C};
+static const std::vector<uint8_t> LOG_24H_END = {0xFF, 0x90, 0x00, 0x00, 0x00, 0x00,
+                                                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+
+// Daily log: begin of stream, 0x3C = 60 records
+static const std::vector<uint8_t> LOG_DAILY_BEGIN = {0xAA, 0x3C, 0x20, 0x00, 0x00, 0x00,
+                                                     0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+// Daily log record (18 bytes, big endian): package 0, 13.2..13.6 V, PV 0.9 A, 0 min current limitation,
+//   16 Ah charged, 274..280 Ah, -0.3..6.7 A, starter battery 12.3..12.4 V
+static const std::vector<uint8_t> LOG_DAILY_RECORD = {0x00, 0x3E, 0x42, 0x00, 0x09, 0x00, 0x00, 0x10, 0x01,
+                                                      0x12, 0x01, 0x18, 0xFF, 0xFD, 0x00, 0x43, 0x35, 0x36};
+static const std::vector<uint8_t> LOG_DAILY_END = {0xFF, 0x3C, 0x00, 0x00, 0x00, 0x00,
+                                                   0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
 }  // namespace esphome::votronic_ble::testing
