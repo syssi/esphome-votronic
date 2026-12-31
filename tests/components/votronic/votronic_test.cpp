@@ -25,7 +25,15 @@ TEST(VotronicSolarChargerTest, PvVoltageCurrentPower) {
   votronic.decode_solar_charger_data_(SOLAR_CHARGER_FRAME_LOW_PV);
   EXPECT_NEAR(pv_voltage.state, 12.61f, 0.01f);
   EXPECT_NEAR(pv_current.state, 3.2f, 0.01f);
-  EXPECT_NEAR(pv_power.state, 40.35f, 0.1f);
+  EXPECT_NEAR(pv_power.state, 40.42f, 0.1f);
+}
+
+TEST(VotronicSolarChargerTest, PvPowerUsesBatteryVoltage) {
+  TestableVotronic votronic;
+  sensor::Sensor pv_power;
+  votronic.set_pv_power_sensor(&pv_power);
+  votronic.decode_solar_charger_data_(SOLAR_CHARGER_FRAME_HIGH_PV);
+  EXPECT_NEAR(pv_power.state, 49.95f, 0.1f);
 }
 
 TEST(VotronicSolarChargerTest, PvControllerTemperature) {
