@@ -12,7 +12,7 @@ static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_LOW_PV = {
 };
 
 // Quelle: docs/pdus/display-link-solar-charger.txt, Zeile 3
-// Battery: 13.50V  PV: 35.58V  PV-I: 3.7A  PV-Power: 131.6W  Temp: 48°C
+// Battery: 13.50V  PV: 35.58V  PV-I: 3.7A  PV-Power: 49.95W  Temp: 48°C
 // Mode: AGM 14.7-14.8V (47)  BatStatus: 0x02 (U1 phase)  PVStatus: 0x19 (Reduced)
 static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_HIGH_PV = {
     0xAA, 0x1A, 0x46, 0x05, 0xE6, 0x0D, 0x25, 0x00, 0x00, 0x00, 0x00, 0x30, 0x2F, 0x02, 0x19, 0x93,
