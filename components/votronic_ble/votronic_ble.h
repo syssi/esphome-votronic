@@ -66,7 +66,9 @@ class VotronicBle :
     battery_nominal_capacity_sensor_ = battery_nominal_capacity_sensor;
   }
   void set_pv_voltage_sensor(sensor::Sensor *pv_voltage_sensor) { pv_voltage_sensor_ = pv_voltage_sensor; }
-  void set_pv_current_sensor(sensor::Sensor *pv_current_sensor) { pv_current_sensor_ = pv_current_sensor; }
+  void set_pv_charging_current_sensor(sensor::Sensor *pv_charging_current_sensor) {
+    pv_charging_current_sensor_ = pv_charging_current_sensor;
+  }
   void set_pv_controller_temperature_sensor(sensor::Sensor *pv_controller_temperature_sensor) {
     pv_controller_temperature_sensor_ = pv_controller_temperature_sensor;
   }
@@ -82,7 +84,9 @@ class VotronicBle :
   void set_charged_energy_sensor(sensor::Sensor *charged_energy_sensor) {
     charged_energy_sensor_ = charged_energy_sensor;
   }
-  void set_pv_power_sensor(sensor::Sensor *pv_power_sensor) { pv_power_sensor_ = pv_power_sensor; }
+  void set_pv_charging_power_sensor(sensor::Sensor *pv_charging_power_sensor) {
+    pv_charging_power_sensor_ = pv_charging_power_sensor;
+  }
 
   void set_battery_status_text_sensor(text_sensor::TextSensor *battery_status_text_sensor) {
     battery_status_text_sensor_ = battery_status_text_sensor;
@@ -112,13 +116,13 @@ class VotronicBle :
   sensor::Sensor *power_sensor_{nullptr};
   sensor::Sensor *battery_nominal_capacity_sensor_{nullptr};
   sensor::Sensor *pv_voltage_sensor_{nullptr};
-  sensor::Sensor *pv_current_sensor_{nullptr};
+  sensor::Sensor *pv_charging_current_sensor_{nullptr};
   sensor::Sensor *pv_controller_temperature_sensor_{nullptr};
   sensor::Sensor *battery_status_bitmask_sensor_{nullptr};
   sensor::Sensor *pv_controller_status_bitmask_sensor_{nullptr};
   sensor::Sensor *charged_capacity_sensor_{nullptr};
   sensor::Sensor *charged_energy_sensor_{nullptr};
-  sensor::Sensor *pv_power_sensor_{nullptr};
+  sensor::Sensor *pv_charging_power_sensor_{nullptr};
 
   text_sensor::TextSensor *battery_status_text_sensor_{nullptr};
   text_sensor::TextSensor *pv_controller_status_text_sensor_{nullptr};

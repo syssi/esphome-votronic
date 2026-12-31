@@ -76,10 +76,10 @@ sensor:
       name: "battery computer battery voltage"
     pv_voltage:
       name: "pv voltage"
-    pv_current:
-      name: "pv current"
-    pv_power:
-      name: "pv power"
+    pv_charging_current:
+      name: "pv charging current"
+    pv_charging_power:
+      name: "pv charging power"
     pv_controller_temperature:
       name: "pv controller temperature"
     pv_mode_setting_id:

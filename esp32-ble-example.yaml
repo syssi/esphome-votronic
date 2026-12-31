@@ -114,8 +114,8 @@ sensor:
     # Solar charger
     pv_voltage:
       name: "pv voltage"
-    pv_current:
-      name: "pv current"
+    pv_charging_current:
+      name: "pv charging current"
     pv_controller_temperature:
       name: "pv controller temperature"
     battery_status_bitmask:
@@ -126,8 +126,8 @@ sensor:
       name: "charged capacity"
     charged_energy:
       name: "charged energy"
-    pv_power:
-      name: "pv power"
+    pv_charging_power:
+      name: "pv charging power"
 
 switch:
   - platform: ble_client

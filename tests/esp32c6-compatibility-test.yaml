@@ -141,8 +141,8 @@ sensor:
     # Solar charger
     pv_voltage:
       name: "${device0} pv voltage"
-    pv_current:
-      name: "${device0} pv current"
+    pv_charging_current:
+      name: "${device0} pv charging current"
     battery_status_bitmask:
       name: "${device0} battery status bitmask"
     pv_controller_status_bitmask:
@@ -151,8 +151,8 @@ sensor:
       name: "${device0} charged capacity"
     charged_energy:
       name: "${device0} charged energy"
-    pv_power:
-      name: "${device0} pv power"
+    pv_charging_power:
+      name: "${device0} pv charging power"
 
   - platform: votronic
     votronic_id: votronic1
@@ -207,10 +207,10 @@ sensor:
       name: "${device1} pv battery status bitmask"
     pv_voltage:
       name: "${device1} pv voltage"
-    pv_current:
-      name: "${device1} pv current"
-    pv_power:
-      name: "${device1} pv power"
+    pv_charging_current:
+      name: "${device1} pv charging current"
+    pv_charging_power:
+      name: "${device1} pv charging power"
 
 text_sensor:
   - platform: votronic_ble

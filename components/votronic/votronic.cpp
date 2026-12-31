@@ -200,10 +200,10 @@ void Votronic::decode_solar_charger_data_(const std::vector<uint8_t> &data) {
   //   4   2  0xA4 0x06   PV Voltage                         V    U16 10mV/Bit Nur bei MPP-Version
   float pv_voltage = votronic_get_16bit(4) * 0.01f;
   this->publish_state_(this->pv_voltage_sensor_, pv_voltage);
-  //   6   2  0x78 0x00   PV Current                         A    S16 100mA/Bit
-  float pv_current = votronic_get_16bit(6) * 0.1f;
-  this->publish_state_(this->pv_current_sensor_, pv_current);
-  this->publish_state_(this->pv_power_sensor_, bat_voltage * pv_current);
+  //   6   2  0x78 0x00   Charging Current                   A    S16 100mA/Bit
+  float pv_charging_current = votronic_get_16bit(6) * 0.1f;
+  this->publish_state_(this->pv_charging_current_sensor_, pv_charging_current);
+  this->publish_state_(this->pv_charging_power_sensor_, bat_voltage * pv_charging_current);
   //   8   1  0x00        Reserved
   //   9   1  0x00        Reserved
   //  10   1  0xA0        Reserved
@@ -517,8 +517,8 @@ void Votronic::dump_config() {
 
   LOG_SENSOR("", "PV battery voltage", this->pv_battery_voltage_sensor_);
   LOG_SENSOR("", "PV voltage", this->pv_voltage_sensor_);
-  LOG_SENSOR("", "PV current", this->pv_current_sensor_);
-  LOG_SENSOR("", "PV power", this->pv_power_sensor_);
+  LOG_SENSOR("", "PV charging current", this->pv_charging_current_sensor_);
+  LOG_SENSOR("", "PV charging power", this->pv_charging_power_sensor_);
   LOG_SENSOR("", "PV battery status bitmask", this->pv_battery_status_bitmask_sensor_);
   LOG_SENSOR("", "PV controller status bitmask", this->pv_controller_status_bitmask_sensor_);
   LOG_SENSOR("", "PV controller temperature", this->pv_controller_temperature_sensor_);
