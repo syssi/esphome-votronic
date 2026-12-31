@@ -18,22 +18,22 @@ TEST(VotronicSolarChargerTest, BatteryVoltage) {
 
 TEST(VotronicSolarChargerTest, PvVoltageCurrentPower) {
   TestableVotronic votronic;
-  sensor::Sensor pv_voltage, pv_current, pv_power;
+  sensor::Sensor pv_voltage, pv_charging_current, pv_charging_power;
   votronic.set_pv_voltage_sensor(&pv_voltage);
-  votronic.set_pv_current_sensor(&pv_current);
-  votronic.set_pv_power_sensor(&pv_power);
+  votronic.set_pv_charging_current_sensor(&pv_charging_current);
+  votronic.set_pv_charging_power_sensor(&pv_charging_power);
   votronic.decode_solar_charger_data_(SOLAR_CHARGER_FRAME_LOW_PV);
   EXPECT_NEAR(pv_voltage.state, 12.61f, 0.01f);
-  EXPECT_NEAR(pv_current.state, 3.2f, 0.01f);
-  EXPECT_NEAR(pv_power.state, 40.42f, 0.1f);
+  EXPECT_NEAR(pv_charging_current.state, 3.2f, 0.01f);
+  EXPECT_NEAR(pv_charging_power.state, 40.42f, 0.1f);
 }
 
-TEST(VotronicSolarChargerTest, PvPowerUsesBatteryVoltage) {
+TEST(VotronicSolarChargerTest, PvChargingPowerUsesBatteryVoltage) {
   TestableVotronic votronic;
-  sensor::Sensor pv_power;
-  votronic.set_pv_power_sensor(&pv_power);
+  sensor::Sensor pv_charging_power;
+  votronic.set_pv_charging_power_sensor(&pv_charging_power);
   votronic.decode_solar_charger_data_(SOLAR_CHARGER_FRAME_HIGH_PV);
-  EXPECT_NEAR(pv_power.state, 49.95f, 0.1f);
+  EXPECT_NEAR(pv_charging_power.state, 49.95f, 0.1f);
 }
 
 TEST(VotronicSolarChargerTest, PvControllerTemperature) {
@@ -88,15 +88,15 @@ TEST(VotronicSolarChargerTest, ModeSettingAGM) {
 TEST(VotronicSolarChargerTest, PvCurrentReductionHighPv) {
   TestableVotronic votronic;
   binary_sensor::BinarySensor controller_active, current_reduction, aes_active;
-  sensor::Sensor pv_voltage, pv_current;
+  sensor::Sensor pv_voltage, pv_charging_current;
   votronic.set_pv_controller_active_binary_sensor(&controller_active);
   votronic.set_pv_current_reduction_binary_sensor(&current_reduction);
   votronic.set_pv_aes_active_binary_sensor(&aes_active);
   votronic.set_pv_voltage_sensor(&pv_voltage);
-  votronic.set_pv_current_sensor(&pv_current);
+  votronic.set_pv_charging_current_sensor(&pv_charging_current);
   votronic.decode_solar_charger_data_(SOLAR_CHARGER_FRAME_HIGH_PV);
   EXPECT_NEAR(pv_voltage.state, 35.58f, 0.01f);
-  EXPECT_NEAR(pv_current.state, 3.7f, 0.01f);
+  EXPECT_NEAR(pv_charging_current.state, 3.7f, 0.01f);
   EXPECT_TRUE(controller_active.state);
   EXPECT_TRUE(current_reduction.state);
   EXPECT_FALSE(aes_active.state);

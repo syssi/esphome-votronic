@@ -1,4 +1,4 @@
-"""Tests for the votronic deprecated-key compatibility layer (see components/votronic/__init__.py)."""
+"""Tests for the deprecated-key compatibility layer of votronic and votronic_ble."""
 
 import logging
 from pathlib import Path
@@ -10,6 +10,7 @@ import pytest  # noqa: E402
 import voluptuous as vol  # noqa: E402
 
 from components.votronic import binary_sensor, sensor, text_sensor  # noqa: E402
+from components.votronic_ble import sensor as ble_sensor  # noqa: E402
 
 
 def _validate(schema, config):
@@ -39,6 +40,8 @@ class TestSensorRenames:
                 "charging_converter_controller_temperature",
                 sensor.CONF_CHARGING_CONVERTER_BATTERY_TEMPERATURE,
             ),
+            ("pv_current", sensor.CONF_PV_CHARGING_CURRENT),
+            ("pv_power", sensor.CONF_PV_CHARGING_POWER),
         ],
     )
     def test_old_key_migrates_with_warning(self, caplog, old_key, new_key):
@@ -98,3 +101,24 @@ class TestTextSensorRenames:
             )
         assert text_sensor.CONF_BATTERY_COMPUTER_BATTERY_STATUS in config
         assert "battery_status" not in config
+
+
+class TestBleSensorRenames:
+    @pytest.mark.parametrize(
+        ("old_key", "new_key"),
+        [
+            ("pv_current", ble_sensor.CONF_PV_CHARGING_CURRENT),
+            ("pv_power", ble_sensor.CONF_PV_CHARGING_POWER),
+        ],
+    )
+    def test_old_key_migrates_with_warning(self, caplog, old_key, new_key):
+        with caplog.at_level(logging.WARNING):
+            config = ble_sensor.CONFIG_SCHEMA(
+                {"votronic_ble_id": "votronic0", old_key: {"name": f"ble {old_key}"}}
+            )
+        assert new_key in config
+        assert old_key not in config
+        assert any(
+            old_key in record.message and new_key in record.message
+            for record in caplog.records
+        )

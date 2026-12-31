@@ -7,14 +7,14 @@ namespace esphome::votronic_ble::testing {
 // Byte layout:
 //   0-1:  battery_voltage * 100  (LE)
 //   2-3:  pv_voltage * 100       (LE)
-//   4-5:  pv_current * 10        (LE)
+//   4-5:  pv_charging_current * 10        (LE)
 //   6-7:  unknown
 //   8:    battery_status_bitmask
 //   9-11: unknown
 //   12:   pv_controller_status_bitmask
 //   13-14: charged_capacity      (LE)
 //   15-16: charged_energy / 10   (LE)
-//   17-18: pv_power * 10         (LE)
+//   17-18: pv_charging_power * 10         (LE)
 
 // Active charging: bat=13.56V, pv=22.40V, I=5.0A, P=112.0W,
 //   battery_status=U1 phase (0x02), controller=Active (0x08),
@@ -22,14 +22,14 @@ namespace esphome::votronic_ble::testing {
 static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_ACTIVE = {
     0x4C, 0x05,        // battery_voltage: 1356 * 0.01 = 13.56 V
     0xC0, 0x08,        // pv_voltage: 2240 * 0.01 = 22.40 V
-    0x32, 0x00,        // pv_current: 50 * 0.1 = 5.0 A
+    0x32, 0x00,        // pv_charging_current: 50 * 0.1 = 5.0 A
     0x00, 0x00,        // unknown
     0x02,              // battery_status: U1 phase
     0x00, 0x00, 0x00,  // unknown
     0x08,              // pv_controller_status: Active (bit 3)
     0x64, 0x00,        // charged_capacity: 100 Ah
     0xF4, 0x01,        // charged_energy: 500 * 10 = 5000 Wh
-    0x60, 0x04,        // pv_power: 1120 * 0.1 = 112.0 W
+    0x60, 0x04,        // pv_charging_power: 1120 * 0.1 = 112.0 W
 };
 
 // AES active: bat=12.60V, pv=12.55V, I=0.3A, P=0.3W,
@@ -37,14 +37,14 @@ static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_ACTIVE = {
 static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_AES = {
     0xEC, 0x04,        // battery_voltage: 1260 * 0.01 = 12.60 V
     0xE7, 0x04,        // pv_voltage: 1255 * 0.01 = 12.55 V
-    0x03, 0x00,        // pv_current: 3 * 0.1 = 0.3 A
+    0x03, 0x00,        // pv_charging_current: 3 * 0.1 = 0.3 A
     0x00, 0x00,        // unknown
     0x00,              // battery_status: Standby
     0x00, 0x00, 0x00,  // unknown
     0x20,              // pv_controller_status: AES active (bit 5)
     0x32, 0x00,        // charged_capacity: 50 Ah
     0x0A, 0x00,        // charged_energy: 10 * 10 = 100 Wh
-    0x03, 0x00,        // pv_power: 3 * 0.1 = 0.3 W
+    0x03, 0x00,        // pv_charging_power: 3 * 0.1 = 0.3 W
 };
 
 // Night (no solar): bat=12.76V, pv=0V, I=0A, P=0W, temperature=0°C (inactive)
@@ -52,7 +52,7 @@ static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_AES = {
 static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_FIELD_NIGHT = {
     0xFC, 0x04,  // battery_voltage: 1276 * 0.01 = 12.76 V
     0x00, 0x00,  // pv_voltage: 0 V
-    0x00, 0x00,  // pv_current: 0 A
+    0x00, 0x00,  // pv_charging_current: 0 A
     0x00, 0x00,  // unknown
     0x00,        // battery_status: Standby
     0x00,        // pv_controller_temperature: 0 °C (no solar power)
@@ -60,7 +60,7 @@ static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_FIELD_NIGHT = {
     0x00,        // pv_controller_status: Standby
     0x3F, 0x00,  // charged_capacity: 63 Ah
     0x5B, 0x00,  // charged_energy: 91 * 10 = 910 Wh
-    0x00, 0x00,  // pv_power: 0 W
+    0x00, 0x00,  // pv_charging_power: 0 W
 };
 
 // Active charging: bat=13.32V, pv=21.64V, I=1.3A, P=18.4W, temperature=31°C
@@ -68,7 +68,7 @@ static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_FIELD_NIGHT = {
 static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_FIELD_ACTIVE = {
     0x34, 0x05,  // battery_voltage: 1332 * 0.01 = 13.32 V
     0x74, 0x08,  // pv_voltage: 2164 * 0.01 = 21.64 V
-    0x0D, 0x00,  // pv_current: 13 * 0.1 = 1.3 A
+    0x0D, 0x00,  // pv_charging_current: 13 * 0.1 = 1.3 A
     0x00, 0x00,  // unknown
     0x00,        // battery_status: Standby
     0x1F,        // pv_controller_temperature: 31 °C
@@ -76,21 +76,21 @@ static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_FIELD_ACTIVE = {
     0x09,        // pv_controller_status: Active (bit 3)
     0x41, 0x00,  // charged_capacity: 65 Ah
     0x5E, 0x00,  // charged_energy: 94 * 10 = 940 Wh
-    0xB8, 0x00,  // pv_power: 184 * 0.1 = 18.4 W
+    0xB8, 0x00,  // pv_charging_power: 184 * 0.1 = 18.4 W
 };
 
 // Reduced output: pv_controller_status=Reduced (0x10)
 static const std::vector<uint8_t> SOLAR_CHARGER_FRAME_REDUCED = {
     0x58, 0x05,        // battery_voltage: 1368 * 0.01 = 13.68 V
     0x48, 0x0B,        // pv_voltage: 2888 * 0.01 = 28.88 V
-    0x14, 0x00,        // pv_current: 20 * 0.1 = 2.0 A
+    0x14, 0x00,        // pv_charging_current: 20 * 0.1 = 2.0 A
     0x00, 0x00,        // unknown
     0x04,              // battery_status: U2 phase (bit 2)
     0x00, 0x00, 0x00,  // unknown
     0x10,              // pv_controller_status: Reduced (bit 4)
     0xC8, 0x00,        // charged_capacity: 200 Ah
     0x32, 0x00,        // charged_energy: 50 * 10 = 500 Wh
-    0x14, 0x00,        // pv_power: 20 * 0.1 = 2.0 W
+    0x14, 0x00,        // pv_charging_power: 20 * 0.1 = 2.0 W
 };
 
 // Battery computer frames (20 bytes each)

@@ -24,7 +24,7 @@ from esphome.const import (
     UNIT_WATT_HOURS,
 )
 
-from . import CONF_VOTRONIC_BLE_ID, VOTRONIC_BLE_SCHEMA
+from . import CONF_VOTRONIC_BLE_ID, VOTRONIC_BLE_SCHEMA, deprecated_renames
 
 DEPENDENCIES = ["votronic_ble"]
 
@@ -37,13 +37,13 @@ CONF_STATE_OF_CHARGE = "state_of_charge"
 # CONF_CURRENT = "current"
 CONF_BATTERY_NOMINAL_CAPACITY = "battery_nominal_capacity"
 CONF_PV_VOLTAGE = "pv_voltage"
-CONF_PV_CURRENT = "pv_current"
+CONF_PV_CHARGING_CURRENT = "pv_charging_current"
 CONF_PV_CONTROLLER_TEMPERATURE = "pv_controller_temperature"
 CONF_BATTERY_STATUS_BITMASK = "battery_status_bitmask"
 CONF_PV_CONTROLLER_STATUS_BITMASK = "pv_controller_status_bitmask"
 CONF_CHARGED_CAPACITY = "charged_capacity"
 CONF_CHARGED_ENERGY = "charged_energy"
-CONF_PV_POWER = "pv_power"
+CONF_PV_CHARGING_POWER = "pv_charging_power"
 
 ICON_BATTERY_CAPACITY_REMAINING = "mdi:battery-50"
 ICON_STATE_OF_CHARGE = "mdi:battery-50"
@@ -116,14 +116,14 @@ SENSOR_DEFS = {
         "device_class": DEVICE_CLASS_VOLTAGE,
         "state_class": STATE_CLASS_MEASUREMENT,
     },
-    CONF_PV_CURRENT: {
+    CONF_PV_CHARGING_CURRENT: {
         "unit_of_measurement": UNIT_AMPERE,
         "icon": ICON_CURRENT_DC,
         "accuracy_decimals": 1,
         "device_class": DEVICE_CLASS_CURRENT,
         "state_class": STATE_CLASS_MEASUREMENT,
     },
-    CONF_PV_POWER: {
+    CONF_PV_CHARGING_POWER: {
         "unit_of_measurement": UNIT_WATT,
         "icon": ICON_EMPTY,
         "accuracy_decimals": 1,
@@ -167,11 +167,19 @@ SENSOR_DEFS = {
     },
 }
 
-CONFIG_SCHEMA = VOTRONIC_BLE_SCHEMA.extend(
-    {
-        cv.Optional(key): sensor.sensor_schema(**kwargs)
-        for key, kwargs in SENSOR_DEFS.items()
-    }
+_RENAMED_SENSORS = {
+    "pv_current": CONF_PV_CHARGING_CURRENT,
+    "pv_power": CONF_PV_CHARGING_POWER,
+}
+
+CONFIG_SCHEMA = cv.All(
+    deprecated_renames(_RENAMED_SENSORS),
+    VOTRONIC_BLE_SCHEMA.extend(
+        {
+            cv.Optional(key): sensor.sensor_schema(**kwargs)
+            for key, kwargs in SENSOR_DEFS.items()
+        }
+    ),
 )
 
 

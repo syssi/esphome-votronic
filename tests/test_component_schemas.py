@@ -31,8 +31,8 @@ class TestVotronicSensorLists:
         )
         assert sensor.CONF_BATTERY_COMPUTER_BATTERY_CHARGE in sensor.SENSOR_DEFS
         assert sensor.CONF_PV_VOLTAGE in sensor.SENSOR_DEFS
-        assert sensor.CONF_PV_CURRENT in sensor.SENSOR_DEFS
-        assert sensor.CONF_PV_POWER in sensor.SENSOR_DEFS
+        assert sensor.CONF_PV_CHARGING_CURRENT in sensor.SENSOR_DEFS
+        assert sensor.CONF_PV_CHARGING_POWER in sensor.SENSOR_DEFS
         assert sensor.CONF_CHARGER_CURRENT in sensor.SENSOR_DEFS
         assert len(sensor.SENSOR_DEFS) == 34
 
